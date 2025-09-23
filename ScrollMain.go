@@ -10,6 +10,8 @@ import (
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/ebitenutil"
 	"github.com/hajimehoshi/ebiten/v2/inpututil"
+	"github.com/hajimehoshi/ebiten/v2/text/v2"
+	"golang.org/x/image/colornames"
 	"golang.org/x/image/font"
 	"golang.org/x/image/font/opentype"
 )
@@ -31,7 +33,9 @@ type scrollDemo struct {
 
 func (demo *scrollDemo) Update() error {
 	if demo.state == gameStateStart {
-
+		if inpututil.IsKeyJustPressed(ebiten.KeySpace) {
+			demo.state = gameStatePlay
+		}
 		return nil
 	} else {
 		backgroundWidth := demo.background.Bounds().Dx()
@@ -45,7 +49,15 @@ func (demo *scrollDemo) Update() error {
 
 func (demo *scrollDemo) Draw(screen *ebiten.Image) {
 	if demo.state == gameStateStart {
-
+		drawFace := text.NewGoXFace(demo.font)
+		textOpts := &text.DrawOptions{
+			DrawImageOptions: ebiten.DrawImageOptions{},
+			LayoutOptions:    text.LayoutOptions{},
+		}
+		textOpts.GeoM.Reset()
+		textOpts.GeoM.Translate(350, 450)
+		textOpts.ColorScale.ScaleWithColor(colornames.Red)
+		text.Draw(screen, "Press Space To Start", drawFace, textOpts)
 	} else {
 		drawOps := ebiten.DrawImageOptions{}
 		const repeat = 3
@@ -77,6 +89,7 @@ func main() {
 	demo := scrollDemo{
 		player:     nil,
 		background: backgroundPict,
+		font:       LoadFont("Square-Black.ttf", 24),
 	}
 	err = ebiten.RunGame(&demo)
 	if err != nil {
